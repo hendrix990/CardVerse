@@ -1,264 +1,491 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CARDVERSE</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090d16;color:#f4f6fc;font-family:Arial,sans-serif}
-header{height:75px;background:#111a29;border-bottom:1px solid #29364a;display:flex;align-items:center;justify-content:space-between;padding:0 6%;position:sticky;top:0;z-index:5}
-.logo{font-size:25px;font-weight:900;letter-spacing:2px}.logo span{color:#f3b943}
-.coins{background:#263247;color:#ffd36a;padding:12px 17px;border-radius:12px;font-weight:bold}
-nav{display:flex;gap:10px;padding:15px 6%;background:#0d1420;overflow:auto}
-button{cursor:pointer;border:0;border-radius:9px;padding:12px 17px;font-weight:bold;background:#263247;color:white}
-button:hover{filter:brightness(1.2)}
-nav button.active,.primary{background:#e8ad3b;color:#111827}
-main{max-width:1200px;margin:auto;padding:25px 6% 70px}
-.hidden{display:none!important}
-.hero{background:linear-gradient(120deg,#1b2b43,#294668,#172438);border:1px solid #405775;border-radius:20px;padding:38px;margin-bottom:30px}
-.hero small{color:#ffcc62;letter-spacing:3px;font-weight:bold}
-.hero h1{font-size:clamp(38px,6vw,60px);margin:14px 0}
-.hero p{color:#c3d0df;line-height:1.6;max-width:500px}
-.section-title{display:flex;align-items:center;justify-content:space-between;margin:30px 0 18px;gap:12px}
-.section-title h2{margin:0}
-.muted{color:#91a0b4}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:17px}
-.pack{background:#141f30;border:1px solid #2b3a50;border-radius:16px;padding:16px;text-align:center}
-.pack-art{height:145px;border-radius:12px;display:grid;place-items:center;font-size:65px;margin-bottom:15px;background:linear-gradient(145deg,#304b70,#121d2e)}
-.pack h3{margin:8px}
-.pack p{font-size:13px;color:#9baabe;min-height:30px}
-.price{color:#ffd36a;font-weight:bold;margin:14px}
-.card{background:#151f2f;border:1px solid #34445b;border-radius:15px;padding:9px;overflow:hidden}
-.card-art{height:175px;border-radius:10px;background:linear-gradient(145deg,#304765,#101927);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
-.card-art img{width:100%;height:100%;object-fit:cover;object-position:top center;position:absolute;inset:0}
-.card-art:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#101927e8)}
-.card-art .ball{font-size:43px;z-index:1;text-shadow:0 3px 8px #000}
-.card-art .number{font-size:58px;font-weight:900;color:#ffffff24;position:absolute;bottom:0;right:10px;z-index:2}
-.card-info{text-align:center;padding:12px 3px 5px}
-.card-info h3{font-size:15px;margin:7px 0}
-.card-info p{font-size:11px;color:#a4b1c2;margin:5px}
-.rarity{font-size:10px;font-weight:900;letter-spacing:2px;text-transform:uppercase}
-.Common{color:#bac5d4}.Rare{color:#55b0ff}.Epic{color:#c28aff}.Legendary{color:#ffcf58}.Mythic{color:#ff687e}
-.ovr{display:inline-block;background:#26364c;color:#fff;padding:5px 9px;border-radius:7px;font-weight:900;font-size:13px;margin-top:5px}
-.empty{grid-column:1/-1;text-align:center;padding:50px 15px;background:#131d2c;border:1px dashed #3b4a60;border-radius:15px;color:#9eacc0}
-#opening{position:fixed;inset:0;background:#050810ed;z-index:10;display:none;align-items:center;justify-content:center;padding:20px}
-.open-box{text-align:center;width:100%;max-width:420px}
-.reveal{opacity:0;transform:scale(.65) rotateY(90deg);transition:transform .55s,opacity .4s}
-.reveal.show{opacity:1;transform:scale(1) rotateY(0)}
-.reveal .card{max-width:240px;margin:20px auto;box-shadow:0 0 35px #e8ad3b55}
-.pack-shake{font-size:100px;display:inline-block;animation:shake .13s infinite alternate;filter:drop-shadow(0 0 20px #e8ad3b)}
-@keyframes shake{from{transform:rotate(-8deg) scale(1)}to{transform:rotate(8deg) scale(1.08)}}
-.team-tabs{display:flex;gap:9px;margin:18px 0}
-.team-tabs button.selected{background:#e8ad3b;color:#111827}
-.team-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
-.stat-box{background:#141f30;border:1px solid #2b3a50;border-radius:13px;padding:16px;text-align:center}
-.stat-box strong{display:block;font-size:25px;color:#ffd36a;margin-top:5px}
-.lineup{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.slot{background:#141f30;border:1px solid #2b3a50;border-radius:13px;padding:14px}
-.slot-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
-.slot select{width:100%;background:#0b1320;color:#fff;border:1px solid #3a4b63;border-radius:8px;padding:10px}
-.slot small{color:#91a0b4}
-
-.game-scoreboard{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;background:#141f30;border:1px solid #34445b;border-radius:16px;padding:18px;margin:18px 0;text-align:center}
-.game-scoreboard>div:first-child{text-align:left}.game-scoreboard>div:last-child{text-align:right}
-.game-scoreboard small{display:block;color:#9baabe;font-size:10px;letter-spacing:1.5px;font-weight:bold}.game-scoreboard strong{font-size:38px;display:block;margin-top:4px;color:#ffd36a}.score-mid{display:flex;align-items:center;gap:12px;color:#91a0b4}.score-mid b{color:#fff;font-size:12px}
-.field-wrap{display:grid;grid-template-columns:75px 1fr 75px;min-height:220px;border-radius:14px;overflow:hidden;border:3px solid #d5d9df;background:#176b42}
-.endzone{background:#163d69;display:grid;place-items:center;text-align:center;font-size:11px;font-weight:900;letter-spacing:1px;writing-mode:vertical-rl;transform:none;color:#fff;padding:8px}
-.football-field{position:relative;min-height:220px;background:repeating-linear-gradient(90deg,#197747 0,#197747 9.8%,#21834e 9.8%,#21834e 19.6%);overflow:hidden}
-.yard-lines{position:absolute;inset:0;display:flex;justify-content:space-around;align-items:center;pointer-events:none}.yard-lines i{height:100%;border-left:2px solid #ffffff8a;font-size:10px;font-style:normal;color:#ffffffc9;padding:8px 4px}
-.field-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:42px;font-weight:900;color:#ffffff35}
-.line-of-scrimmage{position:absolute;top:0;bottom:0;left:10%;width:3px;background:#f5d35b;box-shadow:0 0 8px #f5d35b}
-.ball-marker{position:absolute;left:10%;top:50%;transform:translate(-50%,-50%);font-size:25px;filter:drop-shadow(0 2px 3px #000);transition:left .5s ease;z-index:2}
-.game-info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.game-message{background:#101a29;border:1px solid #34445b;border-radius:12px;padding:16px;min-height:58px;line-height:1.5;color:#d8e2ef}
-.play-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.play-button{text-align:left;padding:15px;background:#18263a;border:1px solid #34445b;min-height:78px}.play-button strong,.play-button small{display:block}.play-button small{font-size:11px;color:#9baabe;margin-top:7px;font-weight:normal}.play-button:disabled{opacity:.4;cursor:not-allowed}
-.game-actions{display:flex;gap:10px;margin-top:18px}.game-note{font-size:11px;line-height:1.5;margin-top:16px}
-@media(max-width:600px){.field-wrap{grid-template-columns:42px 1fr 42px;min-height:170px}.football-field{min-height:170px}.endzone{font-size:8px}.game-info-grid{gap:7px}.game-info-grid .stat-box{padding:10px 5px;font-size:11px}.game-info-grid .stat-box strong{font-size:19px}.game-scoreboard{padding:12px}.game-scoreboard strong{font-size:30px}.score-mid{gap:6px}}
-
-footer{text-align:center;color:#66758a;padding:25px;border-top:1px solid #202c3d;font-size:12px}
-@media(max-width:600px){header{padding:0 4%}.logo{font-size:19px}main{padding:18px 4%}.hero{padding:24px}.coins{font-size:13px;padding:10px}.team-summary{grid-template-columns:1fr}}
+:root{--bg:#080d18;--panel:#111b2d;--panel2:#17243a;--line:#263751;--text:#f4f7ff;--muted:#91a2bb;--accent:#42d6a4;--gold:#ffc857}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button{cursor:pointer;border:0;font-weight:800;border-radius:9px;padding:11px 16px;background:var(--accent);color:#07140f}
+button:disabled{opacity:.4;cursor:not-allowed}
+header{height:70px;background:#0d1524;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:5}
+.logo{font-size:25px;font-weight:1000;letter-spacing:2px}.logo span{color:var(--accent)}
+.coins{background:var(--panel2);padding:10px 15px;border-radius:10px;font-weight:900;color:var(--gold)}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px 5%;background:#0b1220;border-bottom:1px solid var(--line)}
+nav button{background:transparent;color:var(--muted);white-space:nowrap}
+nav button.active,nav button:hover{background:var(--panel2);color:var(--accent)}
+main{max-width:1200px;margin:auto;padding:28px 5% 60px}
+.page{display:none}.page.active{display:block}
+h1{font-size:32px;margin:0 0 10px}h2{margin:0 0 16px}
+.sub{color:var(--muted);margin-bottom:25px}
+.hero{background:linear-gradient(120deg,#142b3c,#17213b 65%,#26304c);border:1px solid var(--line);border-radius:18px;padding:35px;margin-bottom:25px}
+.hero h1{font-size:42px}.hero p{color:#bdcbe0;max-width:600px;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.stat strong{display:block;font-size:25px;margin-bottom:5px}.stat span{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.pack{background:linear-gradient(145deg,#182a42,#101827);border:1px solid var(--line);border-radius:15px;padding:18px;text-align:center}
+.pack-art{height:155px;border-radius:12px;display:grid;place-items:center;font-size:48px;font-weight:1000;margin-bottom:15px;background:linear-gradient(145deg,#25465a,#16223b);border:1px solid #45627d}
+.pack:nth-child(2) .pack-art{background:linear-gradient(145deg,#405078,#1a2545)}
+.pack:nth-child(3) .pack-art{background:linear-gradient(145deg,#70522d,#28213a)}
+.pack:nth-child(4) .pack-art{background:linear-gradient(145deg,#4b397e,#17223e)}
+.pack:nth-child(5) .pack-art{background:linear-gradient(145deg,#8a642b,#342443)}
+.pack:nth-child(6) .pack-art{background:linear-gradient(145deg,#8b3434,#2d1d3d)}
+.pack h3{margin:5px}.pack p{color:var(--muted);font-size:13px;min-height:30px}
+.player-card{border-radius:13px;padding:10px;background:linear-gradient(150deg,#23364b,#101827);border:2px solid #52667d;min-width:0;position:relative;overflow:hidden}
+.player-card.Common{border-color:#7d8da1}.player-card.Rare{border-color:#45a9ed}.player-card.Epic{border-color:#b27aff}.player-card.Legendary{border-color:#ffc857}.player-card.Mythic{border-color:#ff6969}
+.player-top{display:flex;justify-content:space-between;font-size:12px;font-weight:900}
+.ovr{font-size:24px;color:var(--gold)}
+.player-photo{height:112px;display:flex;align-items:center;justify-content:center;font-size:47px;font-weight:1000;color:#dceaff;background:linear-gradient(135deg,#334b62,#172238);border-radius:8px;margin:8px 0;overflow:hidden}
+.player-photo img{height:100%;width:100%;object-fit:cover}
+.player-name{font-weight:900;font-size:15px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-meta{text-align:center;color:var(--muted);font-size:12px;margin-top:5px}
+.rarity{text-align:center;font-size:11px;font-weight:900;margin-top:8px;letter-spacing:1px}
+.card-actions{display:flex;gap:6px;margin-top:9px}.card-actions button{flex:1;padding:8px 4px;font-size:11px}
+.secondary{background:#263851;color:#e7efff}
+.danger{background:#572c38;color:#ffdce3}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 14px}
+.empty{text-align:center;padding:45px;color:var(--muted);background:var(--panel);border-radius:14px;border:1px dashed var(--line)}
+select{background:#1b2b42;color:white;border:1px solid var(--line);padding:9px;border-radius:8px;max-width:100%}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.slot{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);padding:13px;border-radius:10px}
+.slot small{color:var(--muted);display:block;margin-top:4px}
+.game-board{background:linear-gradient(90deg,#145333,#17653a);border:5px solid #e4e9ed;border-radius:15px;padding:20px;position:relative;overflow:hidden}
+.field-lines{position:absolute;inset:0;display:flex;justify-content:space-around;pointer-events:none;opacity:.18}
+.field-lines span{border-left:2px solid white;height:100%}
+.scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;text-align:center;margin-bottom:20px}
+.score{font-size:36px;font-weight:1000}.team-label{font-size:12px;font-weight:900}
+.game-info{display:flex;justify-content:space-around;gap:10px;flex-wrap:wrap;background:#0d1c19cc;padding:13px;border-radius:10px;position:relative}
+.game-message{text-align:center;font-size:19px;font-weight:900;min-height:55px;padding:20px 5px;position:relative}
+.play-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin-top:14px}
+.play-grid button{padding:15px 8px}
+#overlay{display:none;position:fixed;inset:0;background:#030711ed;z-index:10;align-items:center;justify-content:center;padding:20px}
+#overlay.show{display:flex}
+.opening{text-align:center;max-width:650px;width:100%}
+.opening h2{font-size:30px}
+.reveal-grid{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:25px 0}
+.reveal-grid .player-card{width:170px}
+.notice{color:var(--muted);font-size:13px;margin-top:12px}
+footer{text-align:center;color:#61728b;padding:25px;font-size:12px}
+@media(max-width:600px){.hero{padding:23px}.hero h1{font-size:32px}.stats{grid-template-columns:1fr 1fr}.score{font-size:28px}header{padding:0 4%}main{padding-top:20px}}
 </style>
 </head>
 <body>
 <header>
- <div class="logo">CARD<span>VERSE</span></div>
- <div class="coins">🪙 <span id="coins">1,000</span></div>
+  <div class="logo">CARD<span>VERSE</span></div>
+  <div class="coins">🪙 <span id="coinDisplay">0</span></div>
 </header>
 <nav>
- <button class="active" data-page="home">Home</button>
- <button data-page="packs">Pack Shop</button>
- <button data-page="collection">My Collection</button>
- <button data-page="team">My Team</button>
- <button data-page="game">Play Game</button>
+  <button class="active" data-page="home">Home</button>
+  <button data-page="packs">Pack Shop</button>
+  <button data-page="collection">Collection</button>
+  <button data-page="team">My Team</button>
+  <button data-page="game">Play Game</button>
 </nav>
+
 <main>
-<section id="home">
- <div class="hero">
-  <small>WELCOME TO CARDVERSE</small>
-  <h1>BUILD YOUR<br>LEGACY.</h1>
-  <p>Collect football stars. Discover rare cards. Open packs and build the ultimate collection.</p>
-  <button class="primary" onclick="showPage('packs')">EXPLORE PACKS →</button>
- </div>
- <div class="section-title"><h2>Featured Packs</h2><span class="muted">SEASON 01</span></div>
- <div class="grid" id="featured"></div>
- <div class="section-title"><h2>Recently Collected</h2><button onclick="showPage('collection')">View all →</button></div>
- <div class="grid" id="recent"></div>
-</section>
-<section id="packs" class="hidden">
- <div class="section-title"><h2>Pack Shop</h2><span class="muted">6 PACKS AVAILABLE</span></div>
- <div class="grid" id="packGrid"></div>
-</section>
-<section id="collection" class="hidden">
- <div class="section-title"><h2>My Collection</h2><span class="muted" id="count">0 cards</span></div>
- <div class="grid" id="collectionGrid"></div>
-</section>
-<section id="team" class="hidden">
- <div class="section-title"><div><h2>My Team</h2><span class="muted">Build your starting lineup</span></div><button onclick="autoFillTeam()">AUTO FILL</button></div>
- <div class="team-summary">
-  <div class="stat-box">TEAM OVR<strong id="teamOvr">0</strong></div>
-  <div class="stat-box">OFFENSE<strong id="offOvr">0</strong></div>
-  <div class="stat-box">DEFENSE<strong id="defOvr">0</strong></div>
- </div>
- <div class="team-tabs">
-  <button class="selected" id="offTab" onclick="showTeamSide('offense')">OFFENSE</button>
-  <button id="defTab" onclick="showTeamSide('defense')">DEFENSE</button>
- </div>
- <p class="muted" id="teamHint">Your offense is used for the plays you call during games.</p>
- <div class="lineup" id="lineup"></div>
- <div class="section-title"><h2>Available Players</h2><span class="muted">From your collection</span></div>
- <div class="grid" id="teamAvailable"></div>
-</section>
-<section id="game" class="hidden">
- <div class="section-title"><div><h2>Game Day</h2><span class="muted">Call the plays. Build your score. Earn coins by winning.</span></div><span class="ovr" id="gameStatus">READY</span></div>
- <div class="game-scoreboard">
-  <div><small>CARDVERSE</small><strong id="userScore">0</strong></div>
-  <div class="score-mid"><span id="quarterLabel">Q1</span><b>VS</b><span id="clockLabel">15:00</span></div>
-  <div><small>CPU TEAM</small><strong id="cpuScore">0</strong></div>
- </div>
- <div class="field-wrap">
-  <div class="endzone">CARDVERSE</div>
-  <div class="football-field" id="footballField">
-   <div class="yard-lines"><i>10</i><i>20</i><i>30</i><i>40</i><i>50</i><i>40</i><i>30</i><i>20</i><i>10</i></div>
-   <div class="field-center">50</div>
-   <div class="line-of-scrimmage" id="lineOfScrimmage"></div>
-   <div class="ball-marker" id="ballMarker">🏈</div>
+<section class="page active" id="home">
+  <div class="hero">
+    <h1>BUILD YOUR LEGACY.</h1>
+    <p>Collect the biggest stars in football. Open packs, build your ultimate lineup, and take your team onto the field.</p>
+    <button onclick="showPage('packs')">OPEN PACKS →</button>
   </div>
-  <div class="endzone">END ZONE</div>
- </div>
- <div class="game-info-grid">
-  <div class="stat-box">DOWN<strong id="downLabel">—</strong></div>
-  <div class="stat-box">TO GO<strong id="toGoLabel">—</strong></div>
-  <div class="stat-box">FIELD POSITION<strong id="positionLabel">—</strong></div>
- </div>
- <div class="game-message" id="gameMessage">Start a game to take the field.</div>
- <div class="section-title"><h2>Choose Your Play</h2><span class="muted" id="playHint">Your offense ratings affect each play.</span></div>
- <div class="play-grid">
-  <button class="play-button" onclick="runPlay('run')"><strong>🏃 RUN</strong><small>Steady yards, lower risk</small></button>
-  <button class="play-button" onclick="runPlay('short')"><strong>🎯 SHORT PASS</strong><small>Reliable quick throw</small></button>
-  <button class="play-button" onclick="runPlay('deep')"><strong>🚀 DEEP PASS</strong><small>Big gains, more risk</small></button>
-  <button class="play-button" onclick="runPlay('screen')"><strong>🧤 SCREEN PASS</strong><small>Quick pass with room to run</small></button>
-  <button class="play-button" onclick="runPlay('action')"><strong>🎭 PLAY ACTION</strong><small>Fake run, then throw</small></button>
- </div>
- <div class="game-actions"><button class="primary" id="startGameBtn" onclick="startGame()">START GAME</button><button id="newGameBtn" onclick="startGame()" class="hidden">PLAY AGAIN</button></div>
- <p class="muted game-note">Game results are simulated from your lineup ratings. This is an early gameplay prototype; more animations and play visuals can come later.</p>
+  <div class="stats">
+    <div class="stat"><strong id="homeCoins">0</strong><span>YOUR COINS</span></div>
+    <div class="stat"><strong id="homeCards">0</strong><span>CARDS COLLECTED</span></div>
+    <div class="stat"><strong id="homeRating">0</strong><span>TEAM RATING</span></div>
+  </div>
+  <div class="section-head"><h2>Quick Start</h2></div>
+  <div class="grid">
+    <div class="panel"><h3>🎴 Pack Shop</h3><p class="sub">Find your next superstar.</p><button onclick="showPage('packs')">Shop Packs</button></div>
+    <div class="panel"><h3>🏆 My Team</h3><p class="sub">Set your starting lineup.</p><button onclick="showPage('team')">Manage Team</button></div>
+    <div class="panel"><h3>🏈 Play Game</h3><p class="sub">Put your squad to the test.</p><button onclick="showPage('game')">Play Now</button></div>
+  </div>
+</section>
+
+<section class="page" id="packs">
+  <h1>Pack Shop</h1><p class="sub">Every pack contains 3 player cards. Better packs have better odds.</p>
+  <div class="grid" id="packGrid"></div>
+</section>
+
+<section class="page" id="collection">
+  <h1>My Collection</h1><p class="sub">Every player you've collected lives here.</p>
+  <div class="section-head"><h2 id="collectionCount">Your Cards</h2>
+    <select id="collectionFilter" onchange="renderCollection()">
+      <option value="All">All Players</option><option>QB</option><option>RB</option><option>WR</option><option>TE</option><option>OL</option><option>DL</option><option>LB</option><option>CB</option><option>S</option>
+    </select>
+  </div>
+  <div class="grid" id="collectionGrid"></div>
+</section>
+
+<section class="page" id="team">
+  <h1>My Team</h1><p class="sub">Choose your starters. Your lineup rating affects how your team performs.</p>
+  <div class="stats">
+    <div class="stat"><strong id="offRating">0</strong><span>OFFENSE OVR</span></div>
+    <div class="stat"><strong id="defRating">0</strong><span>DEFENSE OVR</span></div>
+    <div class="stat"><strong id="teamRating">0</strong><span>TEAM OVR</span></div>
+  </div>
+  <div class="section-head"><h2>Starting Lineup</h2><button onclick="autoFill()">AUTO FILL</button></div>
+  <div class="team-grid" id="teamGrid"></div>
+</section>
+
+<section class="page" id="game">
+  <h1>Play Game</h1><p class="sub">Choose your plays, move the ball, and score touchdowns.</p>
+  <div class="panel" style="margin-bottom:15px">
+    <div class="section-head" style="margin:0 0 10px"><h2>Game Setup</h2><span id="gameStatus" class="notice">Ready to play</span></div>
+    <button id="startGame" onclick="startGame()">START GAME</button>
+  </div>
+  <div id="gameArea" style="display:none">
+    <div class="game-board">
+      <div class="field-lines"><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="scoreboard">
+        <div><div class="team-label">YOUR TEAM</div><div class="score" id="userScore">0</div></div>
+        <div><div class="team-label">VS</div><div id="quarter">Q1</div></div>
+        <div><div class="team-label">CPU</div><div class="score" id="cpuScore">0</div></div>
+      </div>
+      <div class="game-info">
+        <span id="downText">1st & 10</span>
+        <span id="yardText">Ball at your 35</span>
+        <span id="driveText">Drive 1</span>
+      </div>
+      <div class="game-message" id="gameMessage">Choose your play!</div>
+    </div>
+    <h2 style="margin-top:22px">Choose Your Play</h2>
+    <div class="play-grid" id="playButtons">
+      <button onclick="runPlay('run')">🏃 RUN</button>
+      <button onclick="runPlay('short')">🎯 SHORT PASS</button>
+      <button onclick="runPlay('deep')">🚀 DEEP PASS</button>
+      <button onclick="runPlay('screen')">🛡️ SCREEN PASS</button>
+      <button onclick="runPlay('action')">🎭 PLAY ACTION</button>
+    </div>
+  </div>
+  <div id="gameResult" class="panel" style="display:none;margin-top:18px;text-align:center"></div>
 </section>
 </main>
-<footer>CARDVERSE © 2026 · COLLECT YOUR LEGACY.</footer>
-<div id="opening">
- <div class="open-box">
-  <div id="openingTitle">OPENING PACK...</div>
-  <div id="packShake" class="pack-shake">🎴</div>
-  <div id="reveal" class="reveal"></div>
-  <p id="revealText" class="muted"></p>
-  <button id="continue" class="primary" onclick="closeOpening()" style="display:none">CONTINUE</button>
- </div>
+<footer>CARDVERSE • BUILD YOUR TEAM. MAKE HISTORY.</footer>
+
+<div id="overlay">
+  <div class="opening">
+    <h2 id="openingTitle">PACK OPENING</h2>
+    <p id="openingText" class="sub">Your cards are coming...</p>
+    <div class="reveal-grid" id="revealCards"></div>
+    <button id="closeReveal" onclick="closeReveal()" style="display:none">CONTINUE</button>
+  </div>
 </div>
+
 <script>
-const players=[
-{name:"Patrick Mahomes",team:"Kansas City Chiefs",pos:"QB",number:15,rarity:"Legendary",ovr:98,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/3139477.png"},
-{name:"Josh Allen",team:"Buffalo Bills",pos:"QB",number:17,rarity:"Epic",ovr:96,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/3918298.png"},
-{name:"Lamar Jackson",team:"Baltimore Ravens",pos:"QB",number:8,rarity:"Epic",ovr:96,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/3916387.png"},
-{name:"Caleb Williams",team:"Chicago Bears",pos:"QB",number:18,rarity:"Rare",ovr:85,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/4431611.png"},
-{name:"Justin Jefferson",team:"Minnesota Vikings",pos:"WR",number:18,rarity:"Legendary",ovr:99,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/4262921.png"},
-{name:"Ja'Marr Chase",team:"Cincinnati Bengals",pos:"WR",number:1,rarity:"Epic",ovr:97,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/4362628.png"},
-{name:"Jalen Hurts",team:"Philadelphia Eagles",pos:"QB",number:1,rarity:"Rare",ovr:90,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/4040715.png"},
-{name:"CeeDee Lamb",team:"Dallas Cowboys",pos:"WR",number:88,rarity:"Rare",ovr:93,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/4241389.png"},
-{name:"Travis Kelce",team:"Kansas City Chiefs",pos:"TE",number:87,rarity:"Epic",ovr:94,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/15847.png"},
-{name:"Derrick Henry",team:"Baltimore Ravens",pos:"RB",number:22,rarity:"Rare",ovr:94,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/3043078.png"},
-{name:"Rome Odunze",team:"Chicago Bears",pos:"WR",number:15,rarity:"Rare",ovr:83,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/4426338.png"},
-{name:"Saquon Barkley",team:"Philadelphia Eagles",pos:"RB",number:26,rarity:"Legendary",ovr:98,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/3929630.png"},
-{name:"Christian McCaffrey",team:"San Francisco 49ers",pos:"RB",number:23,rarity:"Epic",ovr:97,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/3117251.png"},
-{name:"Amon-Ra St. Brown",team:"Detroit Lions",pos:"WR",number:14,rarity:"Rare",ovr:95,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/4374302.png"},
-{name:"Jayden Daniels",team:"Washington Commanders",pos:"QB",number:5,rarity:"Mythic",ovr:95,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/4426385.png"},
-{name:"Cooper Kupp",team:"Seattle Seahawks",pos:"WR",number:10,rarity:"Common",ovr:86,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/2977187.png"},
-{name:"Joe Burrow",team:"Cincinnati Bengals",pos:"QB",number:9,rarity:"Legendary",ovr:97,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/3915511.png"},
-{name:"Puka Nacua",team:"Los Angeles Rams",pos:"WR",number:17,rarity:"Epic",ovr:96,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/4685720.png"},
-{name:"Brock Purdy",team:"San Francisco 49ers",pos:"QB",number:13,rarity:"Common",ovr:88,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/4361741.png"},
-{name:"Micah Parsons",team:"Green Bay Packers",pos:"LB",number:1,rarity:"Mythic",ovr:98,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/4361423.png"},
-{name:"Tyreek Hill",team:"Miami Dolphins",pos:"WR",number:10,rarity:"Legendary",ovr:97,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/3116406.png"},
-{name:"A.J. Brown",team:"Philadelphia Eagles",pos:"WR",number:11,rarity:"Epic",ovr:95,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/4047646.png"},
-{name:"Bijan Robinson",team:"Atlanta Falcons",pos:"RB",number:7,rarity:"Rare",ovr:94,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/4429160.png"},
-{name:"T.J. Watt",team:"Pittsburgh Steelers",pos:"LB",number:90,rarity:"Legendary",ovr:97,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/3045282.png"},
-{name:"Myles Garrett",team:"Cleveland Browns",pos:"DL",number:95,rarity:"Mythic",ovr:99,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/3055389.png"},
-{name:"Chris Jones",team:"Kansas City Chiefs",pos:"DL",number:95,rarity:"Epic",ovr:96,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/3045138.png"},
-{name:"Nick Bosa",team:"San Francisco 49ers",pos:"DL",number:97,rarity:"Legendary",ovr:97,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/4239993.png"},
-{name:"Maxx Crosby",team:"Las Vegas Raiders",pos:"DL",number:98,rarity:"Epic",ovr:95,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/3916655.png"},
-{name:"Roquan Smith",team:"Baltimore Ravens",pos:"LB",number:0,rarity:"Epic",ovr:95,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/3043279.png"},
-{name:"Fred Warner",team:"San Francisco 49ers",pos:"LB",number:54,rarity:"Legendary",ovr:97,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/3116993.png"},
-{name:"Sauce Gardner",team:"New York Jets",pos:"CB",number:1,rarity:"Legendary",ovr:96,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/4429013.png"},
-{name:"Patrick Surtain II",team:"Denver Broncos",pos:"CB",number:2,rarity:"Mythic",ovr:98,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/4240282.png"},
-{name:"Jaire Alexander",team:"Green Bay Packers",pos:"CB",number:23,rarity:"Epic",ovr:93,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/3895428.png"},
-{name:"Kyle Hamilton",team:"Baltimore Ravens",pos:"S",number:14,rarity:"Legendary",ovr:96,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/4429615.png"},
-{name:"Derwin James",team:"Los Angeles Chargers",pos:"S",number:3,rarity:"Epic",ovr:94,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/3697947.png"},
-{name:"Trent Williams",team:"San Francisco 49ers",pos:"OL",number:71,rarity:"Legendary",ovr:98,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/2976373.png"},
-{name:"Penei Sewell",team:"Detroit Lions",pos:"OL",number:58,rarity:"Epic",ovr:96,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/4241463.png"},
-{name:"Lane Johnson",team:"Philadelphia Eagles",pos:"OL",number:65,rarity:"Epic",ovr:95,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/15863.png"},
-{name:"Creed Humphrey",team:"Kansas City Chiefs",pos:"OL",number:52,rarity:"Rare",ovr:93,photo:"https://a.espncdn.com/i/headshots/nfl/players/full/4242235.png"}
+const players = [
+{id:"mahomes",name:"Patrick Mahomes",team:"Chiefs",pos:"QB",ovr:98,rarity:"Mythic",emoji:"🏆"},
+{id:"allen",name:"Josh Allen",team:"Bills",pos:"QB",ovr:97,rarity:"Mythic",emoji:"⚡"},
+{id:"lamar",name:"Lamar Jackson",team:"Ravens",pos:"QB",ovr:96,rarity:"Legendary",emoji:"🦅"},
+{id:"burrow",name:"Joe Burrow",team:"Bengals",pos:"QB",ovr:94,rarity:"Legendary",emoji:"🐅"},
+{id:"hurts",name:"Jalen Hurts",team:"Eagles",pos:"QB",ovr:93,rarity:"Epic",emoji:"🦅"},
+{id:"gibbs",name:"Jahmyr Gibbs",team:"Lions",pos:"RB",ovr:96,rarity:"Mythic",emoji:"🦁"},
+{id:"henry",name:"Derrick Henry",team:"Ravens",pos:"RB",ovr:95,rarity:"Legendary",emoji:"👑"},
+{id:"barkley",name:"Saquon Barkley",team:"Eagles",pos:"RB",ovr:95,rarity:"Legendary",emoji:"🦅"},
+{id:"bijan",name:"Bijan Robinson",team:"Falcons",pos:"RB",ovr:94,rarity:"Epic",emoji:"🔥"},
+{id:"mccaffrey",name:"Christian McCaffrey",team:"49ers",pos:"RB",ovr:94,rarity:"Epic",emoji:"⭐"},
+{id:"chase",name:"Ja'Marr Chase",team:"Bengals",pos:"WR",ovr:98,rarity:"Mythic",emoji:"🐅"},
+{id:"jefferson",name:"Justin Jefferson",team:"Vikings",pos:"WR",ovr:98,rarity:"Mythic",emoji:"⚡"},
+{id:"lamb",name:"CeeDee Lamb",team:"Cowboys",pos:"WR",ovr:96,rarity:"Legendary",emoji:"⭐"},
+{id:"stbrown",name:"Amon-Ra St. Brown",team:"Lions",pos:"WR",ovr:95,rarity:"Legendary",emoji:"🦁"},
+{id:"hill",name:"Tyreek Hill",team:"Dolphins",pos:"WR",ovr:94,rarity:"Epic",emoji:"🐬"},
+{id:"nabers",name:"Malik Nabers",team:"Giants",pos:"WR",ovr:92,rarity:"Epic",emoji:"🔥"},
+{id:"kelce",name:"Travis Kelce",team:"Chiefs",pos:"TE",ovr:95,rarity:"Legendary",emoji:"🏆"},
+{id:"bowers",name:"Brock Bowers",team:"Raiders",pos:"TE",ovr:94,rarity:"Epic",emoji:"☠️"},
+{id:"kittle",name:"George Kittle",team:"49ers",pos:"TE",ovr:92,rarity:"Epic",emoji:"⭐"},
+{id:"sewell",name:"Penei Sewell",team:"Lions",pos:"OL",ovr:96,rarity:"Mythic",emoji:"🦁"},
+{id:"thomas",name:"Tristan Wirfs",team:"Buccaneers",pos:"OL",ovr:95,rarity:"Legendary",emoji:"🏴‍☠️"},
+{id:"parsons",name:"Micah Parsons",team:"Packers",pos:"DL",ovr:97,rarity:"Mythic",emoji:"🧀"},
+{id:"garrett",name:"Myles Garrett",team:"Browns",pos:"DL",ovr:97,rarity:"Mythic",emoji:"🔥"},
+{id:"watt",name:"T.J. Watt",team:"Steelers",pos:"LB",ovr:96,rarity:"Legendary",emoji:"⚫"},
+{id:"campbell",name:"Roquan Smith",team:"Ravens",pos:"LB",ovr:94,rarity:"Epic",emoji:"🦅"},
+{id:"surtain",name:"Patrick Surtain II",team:"Broncos",pos:"CB",ovr:97,rarity:"Mythic",emoji:"🐎"},
+{id:"gardner",name:"Sauce Gardner",team:"Jets",pos:"CB",ovr:95,rarity:"Legendary",emoji:"✈️"},
+{id:"brown",name:"Jaylon Johnson",team:"Bears",pos:"CB",ovr:91,rarity:"Epic",emoji:"🐻"},
+{id:"hamilton",name:"Kyle Hamilton",team:"Ravens",pos:"S",ovr:96,rarity:"Legendary",emoji:"🦅"},
+{id:"branch",name:"Brian Branch",team:"Lions",pos:"S",ovr:92,rarity:"Epic",emoji:"🦁"},
+{id:"prescott",name:"Dak Prescott",team:"Cowboys",pos:"QB",ovr:88,rarity:"Rare",emoji:"⭐"},
+{id:"goff",name:"Jared Goff",team:"Lions",pos:"QB",ovr:88,rarity:"Rare",emoji:"🦁"},
+{id:"swift",name:"D'Andre Swift",team:"Bears",pos:"RB",ovr:85,rarity:"Rare",emoji:"🐻"},
+{id:"moore",name:"DJ Moore",team:"Bears",pos:"WR",ovr:90,rarity:"Epic",emoji:"🐻"},
+{id:"odunze",name:"Rome Odunze",team:"Bears",pos:"WR",ovr:84,rarity:"Rare",emoji:"🐻"},
+{id:"loveland",name:"Colston Loveland",team:"Bears",pos:"TE",ovr:83,rarity:"Rare",emoji:"🐻"},
+{id:"williams",name:"Caleb Williams",team:"Bears",pos:"QB",ovr:89,rarity:"Epic",emoji:"🐻"},
+{id:"smith",name:"DeVonta Smith",team:"Eagles",pos:"WR",ovr:89,rarity:"Rare",emoji:"🦅"},
+{id:"brownwr",name:"A.J. Brown",team:"Eagles",pos:"WR",ovr:93,rarity:"Epic",emoji:"🦅"},
+{id:"wilson",name:"Garrett Wilson",team:"Jets",pos:"WR",ovr:89,rarity:"Rare",emoji:"✈️"},
+{id:"andrews",name:"Mark Andrews",team:"Ravens",pos:"TE",ovr:88,rarity:"Rare",emoji:"🦅"},
+{id:"dexter",name:"Dexter Lawrence",team:"Giants",pos:"DL",ovr:92,rarity:"Epic",emoji:"🔥"},
+{id:"bosa",name:"Nick Bosa",team:"49ers",pos:"DL",ovr:94,rarity:"Epic",emoji:"⭐"},
+{id:"robertson",name:"Cooper DeJean",team:"Eagles",pos:"CB",ovr:87,rarity:"Rare",emoji:"🦅"},
+{id:"byard",name:"Kevin Byard",team:"Bears",pos:"S",ovr:86,rarity:"Rare",emoji:"🐻"},
+{id:"fields",name:"Justin Fields",team:"Jets",pos:"QB",ovr:82,rarity:"Common",emoji:"✈️"},
+{id:"white",name:"Rachaad White",team:"Buccaneers",pos:"RB",ovr:80,rarity:"Common",emoji:"🏴‍☠️"},
+{id:"pickens",name:"George Pickens",team:"Cowboys",pos:"WR",ovr:86,rarity:"Rare",emoji:"⭐"},
+{id:"goedert",name:"Dallas Goedert",team:"Eagles",pos:"TE",ovr:84,rarity:"Rare",emoji:"🦅"},
+{id:"jones",name:"Quinnen Williams",team:"Jets",pos:"DL",ovr:90,rarity:"Epic",emoji:"✈️"}
 ];
+
 const packs=[
-{name:"Rookie Pack",price:150,emoji:"🏈",desc:"Start your collection.",odds:"Common to Epic",min:0,weights:[55,30,13,2,0]},
-{name:"Pro Pack",price:350,emoji:"⭐",desc:"Better chances at rare cards.",odds:"Common to Legendary",min:0,weights:[20,40,27,11,2]},
-{name:"Elite Pack",price:750,emoji:"💎",desc:"A pack for serious collectors.",odds:"Rare to Mythic",min:1,weights:[0,20,40,30,10]},
-{name:"All-Pro Pack",price:1500,emoji:"🏆",desc:"High-tier stars and legends.",odds:"Rare to Mythic",min:1,weights:[0,10,35,40,15]},
-{name:"MVP Pack",price:3000,emoji:"👑",desc:"Loaded with elite players.",odds:"Epic to Mythic",min:2,weights:[0,0,30,45,25]},
-{name:"GOAT Pack",price:6000,emoji:"🐐",desc:"Your shot at the rarest cards.",odds:"Epic to Mythic",min:2,weights:[0,0,15,40,45]}
+{name:"Rookie Pack",price:150,desc:"A great way to start your collection.",min:1},
+{name:"Pro Pack",price:350,desc:"Better odds at stronger players.",min:2},
+{name:"Elite Pack",price:750,desc:"A chance at elite talent.",min:3},
+{name:"All-Pro Pack",price:1500,desc:"Big-time players. Big-time potential.",min:4},
+{name:"MVP Pack",price:3000,desc:"High-rated stars await.",min:5},
+{name:"GOAT Pack",price:6000,desc:"The ultimate pack experience.",min:6}
 ];
-const rarities=["Common","Rare","Epic","Legendary","Mythic"];
-const slots={
- offense:[{id:"QB",label:"Quarterback",pos:["QB"]},{id:"RB",label:"Running Back",pos:["RB"]},{id:"WR1",label:"Wide Receiver 1",pos:["WR"]},{id:"WR2",label:"Wide Receiver 2",pos:["WR"]},{id:"TE",label:"Tight End",pos:["TE"]},{id:"OL1",label:"Offensive Line 1",pos:["OL"]},{id:"OL2",label:"Offensive Line 2",pos:["OL"]}],
- defense:[{id:"DL1",label:"Defensive Line 1",pos:["DL"]},{id:"DL2",label:"Defensive Line 2",pos:["DL"]},{id:"LB1",label:"Linebacker 1",pos:["LB"]},{id:"LB2",label:"Linebacker 2",pos:["LB"]},{id:"CB1",label:"Cornerback 1",pos:["CB"]},{id:"CB2",label:"Cornerback 2",pos:["CB"]},{id:"S",label:"Safety",pos:["S"]}]
-};
-let coins=1000,collection=[],lineup={},opening=false,teamSide="offense";
-const uid=()=> "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-try{const saved=localStorage.getItem("cv_coins");coins=saved===null?1000:Number(saved);if(!Number.isFinite(coins))coins=1000;}catch(e){}
-try{collection=JSON.parse(localStorage.getItem("cv_collection")||"[]");if(!Array.isArray(collection))collection=[];}catch(e){collection=[]}
-try{lineup=JSON.parse(localStorage.getItem("cv_lineup")||"{}");if(!lineup||typeof lineup!=="object")lineup={};}catch(e){lineup={}}
-collection=collection.map((p,i)=>{const base=players.find(x=>x.name===p.name)||{};return {...base,...p,uid:p.uid||uid(),ovr:p.ovr||base.ovr||75};});
-function save(){localStorage.setItem("cv_coins",String(coins));localStorage.setItem("cv_collection",JSON.stringify(collection));localStorage.setItem("cv_lineup",JSON.stringify(lineup));document.getElementById("coins").textContent=coins.toLocaleString();}
-function showPage(page){document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));document.getElementById(page).classList.remove("hidden");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));if(page==="collection")renderCollection();if(page==="home")renderRecent();if(page==="team")renderTeam();}
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
-function cardHTML(p){return `<div class="card"><div class="card-art">${p.photo?`<img src="${p.photo}" alt="${p.name}" onerror="this.style.display='none'">`:""}<div class="ball">🏈</div><div class="number">${p.number||""}</div></div><div class="card-info"><div class="rarity ${p.rarity}">${p.rarity||"Common"}</div><h3>${p.name}</h3><p>${p.team||"CARDVERSE"} · ${p.pos}</p><p>${p.pos} · #${p.number||"—"}</p><span class="ovr">${p.ovr||75} OVR</span></div></div>`;}
-function renderPacks(){const html=packs.map((p,i)=>`<div class="pack"><div class="pack-art">${p.emoji}</div><h3>${p.name}</h3><p>${p.desc}</p><p>${p.odds}</p><div class="price">🪙 ${p.price.toLocaleString()}</div><button class="primary" onclick="buyPack(${i})">OPEN PACK</button></div>`).join("");document.getElementById("packGrid").innerHTML=html;document.getElementById("featured").innerHTML=html;}
-function renderCollection(){document.getElementById("count").textContent=collection.length+" cards";document.getElementById("collectionGrid").innerHTML=collection.length?collection.slice().reverse().map(cardHTML).join(""):'<div class="empty">🏈<h3>Your collection is empty.</h3>Open a pack to find your first card!</div>';}
-function renderRecent(){document.getElementById("recent").innerHTML=collection.length?collection.slice(-3).reverse().map(cardHTML).join(""):'<div class="empty">Your collection is waiting. Open your first pack!</div>';}
-function choosePlayer(pack){let available=players.filter(p=>rarities.indexOf(p.rarity)>=pack.min);let total=pack.weights.reduce((a,b)=>a+b,0),roll=Math.random()*total,selected=rarities[pack.min];for(let i=0;i<pack.weights.length;i++){roll-=pack.weights[i];if(roll<0){selected=rarities[i];break;}}let choices=available.filter(p=>p.rarity===selected);if(!choices.length)choices=available;return {...choices[Math.floor(Math.random()*choices.length)],uid:uid()};}
-function autoAssign(player){const side=player.pos==="DL"||player.pos==="LB"||player.pos==="CB"||player.pos==="S"?"defense":"offense";const slot=slots[side].find(s=>s.pos.includes(player.pos)&&!lineup[s.id]);if(slot)lineup[slot.id]=player.uid;}
-function buyPack(index){if(opening)return;const pack=packs[index];if(coins<pack.price){alert("Not enough coins! You need "+(pack.price-coins).toLocaleString()+" more.");return;}coins-=pack.price;const player=choosePlayer(pack);collection.push(player);autoAssign(player);save();renderCollection();renderRecent();opening=true;document.getElementById("opening").style.display="flex";document.getElementById("openingTitle").textContent="OPENING PACK...";document.getElementById("packShake").style.display="block";document.getElementById("reveal").innerHTML="";document.getElementById("reveal").classList.remove("show");document.getElementById("revealText").textContent="";document.getElementById("continue").style.display="none";setTimeout(()=>{document.getElementById("packShake").style.display="none";document.getElementById("openingTitle").textContent="YOU FOUND...";document.getElementById("reveal").innerHTML=cardHTML(player);document.getElementById("reveal").classList.add("show");document.getElementById("revealText").textContent=player.name+" · "+player.ovr+" OVR · Added to your collection and team if a spot was open.";document.getElementById("continue").style.display="inline-block";},1100);}
-function closeOpening(){document.getElementById("opening").style.display="none";document.getElementById("reveal").classList.remove("show");opening=false;}
-function showTeamSide(side){teamSide=side;document.getElementById("offTab").classList.toggle("selected",side==="offense");document.getElementById("defTab").classList.toggle("selected",side==="defense");document.getElementById("teamHint").textContent=side==="offense"?"Your offense is used for the plays you call during games.":"Your defense plays automatically and helps stop the opponent.";renderTeam();}
-function fillSlot(slotId,uidValue){if(uidValue)lineup[slotId]=uidValue;else delete lineup[slotId];save();renderTeam();}
-function renderTeam(){const chosen=slots[teamSide],used=Object.values(lineup);document.getElementById("lineup").innerHTML=chosen.map(slot=>{const current=collection.find(p=>p.uid===lineup[slot.id]);const eligible=collection.filter(p=>slot.pos.includes(p.pos));return `<div class="slot"><div class="slot-top"><strong>${slot.label}</strong><span class="ovr">${current?current.ovr: "—"} OVR</span></div><select onchange="fillSlot('${slot.id}',this.value)"><option value="">Empty slot</option>${eligible.map(p=>`<option value="${p.uid}" ${current&&current.uid===p.uid?"selected":""}>${p.name} · ${p.ovr} OVR</option>`).join("")}</select><small>${current?current.team+" · "+current.pos:"Collect a "+slot.pos.join("/")+" player to fill this spot"}</small></div>`;}).join("");const offense=slots.offense.map(s=>collection.find(p=>p.uid===lineup[s.id])).filter(Boolean),defense=slots.defense.map(s=>collection.find(p=>p.uid===lineup[s.id])).filter(Boolean);const avg=a=>a.length?Math.round(a.reduce((n,p)=>n+p.ovr,0)/a.length):0;document.getElementById("offOvr").textContent=avg(offense);document.getElementById("defOvr").textContent=avg(defense);document.getElementById("teamOvr").textContent=offense.length+defense.length?Math.round((avg(offense)+avg(defense))/2):0;document.getElementById("teamAvailable").innerHTML=collection.length?collection.slice().reverse().map(cardHTML).join(""):'<div class="empty">Open packs to collect players for your team.</div>';}
-function autoFillTeam(){lineup={};for(const side of ["offense","defense"]){for(const slot of slots[side]){const best=collection.filter(p=>slot.pos.includes(p.pos)&&!Object.values(lineup).includes(p.uid)).sort((a,b)=>b.ovr-a.ovr)[0];if(best)lineup[slot.id]=best.uid;}}save();renderTeam();}
 
+const slots=[
+["QB","Quarterback"],["RB","Running Back"],["WR1","Wide Receiver"],["WR2","Wide Receiver"],
+["TE","Tight End"],["OL1","Offensive Line"],["OL2","Offensive Line"],
+["DL1","Defensive Line"],["DL2","Defensive Line"],["LB1","Linebacker"],["LB2","Linebacker"],
+["CB1","Cornerback"],["CB2","Cornerback"],["S","Safety"]
+];
+const offenseSlots=["QB","RB","WR1","WR2","TE","OL1","OL2"];
+const defenseSlots=["DL1","DL2","LB1","LB2","CB1","CB2","S"];
+
+let coins=Number(localStorage.getItem("cv_coins"));
+if(!Number.isFinite(coins))coins=1000;
+let collection=[];
+try{collection=JSON.parse(localStorage.getItem("cv_collection")||"[]")}catch(e){collection=[]}
+if(!Array.isArray(collection))collection=[];
+let lineup={};
+try{lineup=JSON.parse(localStorage.getItem("cv_lineup")||"{}")}catch(e){lineup={}}
+if(!lineup||typeof lineup!=="object")lineup={};
+
+function save(){
+ localStorage.setItem("cv_coins",coins);
+ localStorage.setItem("cv_collection",JSON.stringify(collection));
+ localStorage.setItem("cv_lineup",JSON.stringify(lineup));
+ updateHeader();
+}
+function updateHeader(){
+ document.getElementById("coinDisplay").textContent=coins.toLocaleString();
+ document.getElementById("homeCoins").textContent=coins.toLocaleString();
+ document.getElementById("homeCards").textContent=collection.length;
+ document.getElementById("homeRating").textContent=teamRating();
+}
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ if(id==="collection")renderCollection();
+ if(id==="team")renderTeam();
+ if(id==="packs")renderPacks();
+ updateHeader();
+ window.scrollTo(0,0);
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+
+function cardHTML(p,actions=true){
+ return `<div class="player-card ${p.rarity}">
+ <div class="player-top"><span>${p.pos}</span><span class="ovr">${p.ovr}</span></div>
+ <div class="player-photo">${p.emoji||"🏈"}</div>
+ <div class="player-name">${p.name}</div>
+ <div class="player-meta">${p.team}</div>
+ <div class="rarity">${p.rarity.toUpperCase()}</div>
+ ${actions?`<div class="card-actions"><button class="secondary" onclick="quickAdd('${p.id}')">ADD TO TEAM</button></div>`:""}
+ </div>`;
+}
+function renderPacks(){
+ document.getElementById("packGrid").innerHTML=packs.map((p,i)=>`
+ <div class="pack">
+ <div class="pack-art">${["🏈","🎴","⭐","🏆","👑","🐐"][i]}</div>
+ <h3>${p.name}</h3><p>${p.desc}</p>
+ <div style="font-weight:900;color:var(--gold);margin:12px">🪙 ${p.price.toLocaleString()}</div>
+ <button onclick="buyPack(${i})">OPEN PACK</button>
+ </div>`).join("");
+}
+function getPlayer(id){return players.find(p=>p.id===id)}
+function weightedPlayer(min){
+ let pool=players.filter(p=>p.ovr>=min);
+ if(!pool.length)pool=players;
+ return pool[Math.floor(Math.random()*pool.length)];
+}
+function buyPack(index){
+ const pack=packs[index];
+ if(coins<pack.price){alert("Not enough coins! Win games to earn more.");return}
+ coins-=pack.price;
+ const pulls=[];
+ for(let i=0;i<3;i++){
+   let p=weightedPlayer(pack.min===1?65:pack.min===2?75:pack.min===3?80:pack.min===4?85:pack.min===5?89:93);
+   pulls.push({...p,instance:Date.now()+"_"+i+"_"+Math.random().toString(16).slice(2)});
+ }
+ collection.push(...pulls);
+ save();
+ openReveal(pack.name,pulls);
+}
+function openReveal(name,pulls){
+ document.getElementById("overlay").classList.add("show");
+ document.getElementById("openingTitle").textContent=name.toUpperCase();
+ document.getElementById("openingText").textContent="Opening your pack...";
+ document.getElementById("revealCards").innerHTML="";
+ document.getElementById("closeReveal").style.display="none";
+ setTimeout(()=>{
+   document.getElementById("openingText").textContent="YOU PULLED:";
+   document.getElementById("revealCards").innerHTML=pulls.map(p=>cardHTML(p,false)).join("");
+   document.getElementById("closeReveal").style.display="inline-block";
+ },900);
+}
+function closeReveal(){
+ document.getElementById("overlay").classList.remove("show");
+ renderCollection();renderTeam();
+}
+function renderCollection(){
+ const filter=document.getElementById("collectionFilter").value;
+ const list=collection.filter(p=>filter==="All"||p.pos===filter);
+ document.getElementById("collectionCount").textContent=`Your Cards (${collection.length})`;
+ document.getElementById("collectionGrid").innerHTML=list.length?list.map(p=>cardHTML(p)).join(""):`<div class="empty" style="grid-column:1/-1">No cards here yet. Open a pack to get started!</div>`;
+}
+function lineupPlayer(slot){return getPlayer(lineup[slot])}
+function getRating(list){
+ const vals=list.map(s=>lineupPlayer(s)?.ovr).filter(Boolean);
+ return vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length):70;
+}
+function offenseRating(){return getRating(offenseSlots)}
+function defenseRating(){return getRating(defenseSlots)}
+function teamRating(){return Math.round((offenseRating()+defenseRating())/2)}
+function renderTeam(){
+ document.getElementById("offRating").textContent=offenseRating();
+ document.getElementById("defRating").textContent=defenseRating();
+ document.getElementById("teamRating").textContent=teamRating();
+ document.getElementById("teamGrid").innerHTML=slots.map(([slot,label])=>{
+ const p=lineupPlayer(slot);
+ const allowed=collection.filter(x=>x.pos===(slot.startsWith("WR")?"WR":slot.startsWith("OL")?"OL":slot.startsWith("DL")?"DL":slot.startsWith("LB")?"LB":slot.startsWith("CB")?"CB":slot==="S"?"S":slot));
+ return `<div class="slot"><div><b>${slot} • ${label}</b><small>${p?p.name+" • "+p.ovr+" OVR":"Empty slot"}</small></div>
+ <select onchange="setSlot('${slot}',this.value)"><option value="">Empty</option>${allowed.map(x=>`<option value="${x.id}" ${lineup[slot]===x.id?"selected":""}>${x.name} (${x.ovr})</option>`).join("")}</select></div>`;
+ }).join("");
+ updateHeader();
+}
+function setSlot(slot,id){lineup[slot]=id||null;save();renderTeam()}
+function quickAdd(id){
+ const p=getPlayer(id);
+ const slotMap={QB:["QB"],RB:["RB"],WR:["WR1","WR2"],TE:["TE"],OL:["OL1","OL2"],DL:["DL1","DL2"],LB:["LB1","LB2"],CB:["CB1","CB2"],S:["S"]};
+ const choices=slotMap[p.pos]||[];
+ const slot=choices.find(s=>!lineup[s])||choices[0];
+ if(slot){lineup[slot]=id;save();renderTeam();alert(p.name+" added to "+slot+"!")}
+}
+function autoFill(){
+ const used={};
+ slots.forEach(([slot])=>{
+ const pos=slot.startsWith("WR")?"WR":slot.startsWith("OL")?"OL":slot.startsWith("DL")?"DL":slot.startsWith("LB")?"LB":slot.startsWith("CB")?"CB":slot;
+ const options=collection.filter(p=>p.pos===pos&&!used[p.id]).sort((a,b)=>b.ovr-a.ovr);
+ if(options.length){lineup[slot]=options[0].id;used[options[0].id]=true}
+ });
+ save();renderTeam();
+}
+
+/* GAME SYSTEM */
 let game=null;
-function lineupRating(side){const list=slots[side].map(slot=>collection.find(p=>p.uid===lineup[slot.id])).filter(Boolean);return list.length?Math.round(list.reduce((sum,p)=>sum+(Number(p.ovr)||75),0)/list.length):68;}
-function updateGameUI(){if(!game)return;document.getElementById("userScore").textContent=game.userScore;document.getElementById("cpuScore").textContent=game.cpuScore;document.getElementById("quarterLabel").textContent=game.quarter>4?"FINAL":"Q"+game.quarter;document.getElementById("clockLabel").textContent=game.quarter>4?"00:00":"15:00";document.getElementById("downLabel").textContent=game.over?"FINAL":(game.down===1?"1st":game.down===2?"2nd":game.down===3?"3rd":"4th");document.getElementById("toGoLabel").textContent=game.over?"—":game.toGo+" yd";document.getElementById("positionLabel").textContent=game.over?"—":game.position+" yd";const pct=Math.max(5,Math.min(95,game.position));document.getElementById("ballMarker").style.left=pct+"%";document.getElementById("lineOfScrimmage").style.left=pct+"%";document.getElementById("gameStatus").textContent=game.over?(game.userScore>game.cpuScore?"WIN":game.userScore<game.cpuScore?"LOSS":"TIE"):"IN PROGRESS";document.querySelectorAll(".play-button").forEach(b=>b.disabled=!game.active);document.getElementById("startGameBtn").classList.toggle("hidden",game.active||!game.over&&game.started);document.getElementById("newGameBtn").classList.toggle("hidden",!game.over);}
-function startGame(){game={userScore:0,cpuScore:0,quarter:1,down:1,toGo:10,position:20,active:true,over:false,started:true,plays:0};document.getElementById("gameMessage").textContent="Kickoff! Your offense takes the field at your own 20-yard line. Choose your first play.";document.getElementById("startGameBtn").classList.add("hidden");document.getElementById("newGameBtn").classList.add("hidden");updateGameUI();}
-function finishPossession(reason){const defense= Math.max(45,Math.min(99,lineupRating("defense")));const opponentChance=Math.max(.12,Math.min(.72,.48-(defense-70)*.012));const scored=Math.random()<opponentChance; if(scored)game.cpuScore+=7;document.getElementById("gameMessage").textContent=reason+(scored?" The opponent answers with a touchdown.":" Your defense gets a stop!");game.quarter++;if(game.quarter>4){finishGame();return;}game.down=1;game.toGo=10;game.position=20;game.plays=0;game.active=true;updateGameUI();}
-function finishGame(){game.over=true;game.active=false;game.quarter=5;let msg="Final score: CARDVERSE "+game.userScore+" — "+game.cpuScore+" CPU.";if(game.userScore>game.cpuScore){coins+=300;msg+=" YOU WIN! +300 coins have been added to your balance.";}else if(game.userScore===game.cpuScore){msg+=" It's a tie! No win bonus this time.";}else{msg+=" Tough loss. Adjust your lineup and try again.";}save();document.getElementById("gameMessage").textContent=msg;updateGameUI();document.getElementById("startGameBtn").classList.add("hidden");document.getElementById("newGameBtn").classList.remove("hidden");}
-function runPlay(type){if(!game||!game.active||game.over)return;const offense=Math.max(45,Math.min(99,lineupRating("offense")));const defense=Math.max(45,Math.min(99,lineupRating("defense")));const plays={run:{base:4,spread:7,risk:.10,label:"Run"},short:{base:6,spread:8,risk:.14,label:"Short pass"},deep:{base:13,spread:18,risk:.32,label:"Deep pass"},screen:{base:7,spread:10,risk:.12,label:"Screen pass"},action:{base:10,spread:14,risk:.25,label:"Play action"}};const play=plays[type];const ratingBonus=(offense-70)*.13-(defense-70)*.09;let yards=Math.round(play.base+Math.random()*play.spread+ratingBonus);const failed=Math.random()<Math.max(.03,play.risk+(defense-offense)*.003);if(failed)yards=type==="deep"?-2:0;game.plays++;game.position+=yards;game.toGo-=yards;let result=play.label+": "+(yards>0?"gained "+yards+" yards":yards<0?"lost "+Math.abs(yards)+" yards":"no gain")+".";if(game.position>=100){game.userScore+=7;document.getElementById("gameMessage").textContent=result+" TOUCHDOWN CARDVERSE!";finishPossession("Touchdown! ");return;}if(game.position<=0){game.position=1;result+=" Safety territory!";}if(game.toGo<=0){game.down=1;game.toGo=10;result+=" FIRST DOWN!";}else{game.down++;if(game.down>4){document.getElementById("gameMessage").textContent=result+" Turnover on downs.";finishPossession("Turnover on downs.");return;}}if(game.plays>=4){document.getElementById("gameMessage").textContent=result+" End of the drive.";finishPossession("Drive ended.");return;}document.getElementById("gameMessage").textContent=result+" "+(game.down===1?"1st down":game.down+ (game.down===2?"nd":game.down===3?"rd":"th")+" down")+", "+game.toGo+" to go.";updateGameUI();}
-
-document.querySelectorAll(".play-button").forEach(b=>b.disabled=true);document.getElementById("newGameBtn").classList.add("hidden");renderPacks();save();renderCollection();renderRecent();
+function startGame(){
+ game={user:0,cpu:0,quarter:1,drive:1,down:1,toGo:10,position:35,plays:0,over:false};
+ document.getElementById("gameArea").style.display="block";
+ document.getElementById("gameResult").style.display="none";
+ document.getElementById("playButtons").style.display="grid";
+ document.getElementById("startGame").textContent="RESTART GAME";
+ document.getElementById("gameStatus").textContent="Game in progress";
+ document.getElementById("gameMessage").textContent="Kickoff! Choose your first play.";
+ updateGame();
+}
+function updateGame(){
+ if(!game)return;
+ document.getElementById("userScore").textContent=game.user;
+ document.getElementById("cpuScore").textContent=game.cpu;
+ document.getElementById("quarter").textContent="Q"+game.quarter;
+ document.getElementById("downText").textContent=game.down+ (game.down===1?"st":game.down===2?"nd":game.down===3?"rd":"th")+" & "+game.toGo;
+ document.getElementById("yardText").textContent=game.position>=50?"Opponent "+(100-game.position):"Your "+game.position;
+ document.getElementById("driveText").textContent="Drive "+game.drive;
+}
+function runPlay(type){
+ if(!game||game.over)return;
+ const offense=offenseRating(),defense=defenseRating();
+ const plays={
+ run:{base:5,range:8,risk:.055,name:"RUN"},
+ short:{base:7,range:10,risk:.065,name:"SHORT PASS"},
+ deep:{base:13,range:20,risk:.15,name:"DEEP PASS"},
+ screen:{base:8,range:12,risk:.045,name:"SCREEN PASS"},
+ action:{base:11,range:16,risk:.105,name:"PLAY ACTION"}
+ };
+ const play=plays[type];
+ game.plays++;
+ const turnover=Math.max(.015,play.risk-(offense-70)*.0015+(defense-70)*.0008);
+ if(Math.random()<turnover){
+   game.position=100-game.position;
+   finishPossession("TURNOVER! The defense takes over.");
+   return;
+ }
+ const bonus=(offense-70)*.20-(defense-70)*.035;
+ let yards=Math.max(-3,Math.round(play.base+Math.random()*play.range+bonus));
+ game.position+=yards;
+ game.toGo-=yards;
+ let message=play.name+" gained "+yards+" yards!";
+ if(game.position>=100){
+   game.user+=7;
+   finishPossession("TOUCHDOWN! 7 POINTS!");
+   return;
+ }
+ if(game.position<=0){
+   finishPossession("SAFETY! The defense gets 2 points.");
+   game.cpu+=2;
+   return;
+ }
+ if(game.toGo<=0){
+   game.down=1;game.toGo=10;
+   message+=" FIRST DOWN!";
+ }else{
+   game.down++;
+ }
+ if(game.down>4){
+   finishPossession(message+" Turnover on downs.");
+   return;
+ }
+ if(game.plays>=8){
+   finishPossession(message+" Drive ended.");
+   return;
+ }
+ document.getElementById("gameMessage").textContent=message;
+ updateGame();
+}
+function finishPossession(message){
+ document.getElementById("gameMessage").textContent=message;
+ const defense=defenseRating();
+ const cpuChance=Math.max(.06,Math.min(.22,.13-(defense-70)*.003));
+ const roll=Math.random();
+ if(roll<cpuChance*.45)game.cpu+=7;
+ else if(roll<cpuChance)game.cpu+=3;
+ game.quarter++;
+ game.drive++;
+ game.position=35;
+ game.down=1;
+ game.toGo=10;
+ game.plays=0;
+ if(game.quarter>4){
+   endGame();
+   return;
+ }
+ updateGame();
+}
+function endGame(){
+ game.over=true;
+ document.getElementById("playButtons").style.display="none";
+ document.getElementById("gameStatus").textContent="Game finished";
+ let reward=0,result="";
+ if(game.user>game.cpu){reward=300;coins+=reward;result="YOU WIN! 🏆"}
+ else if(game.user===game.cpu){reward=100;coins+=reward;result="IT'S A TIE! 🤝"}
+ else result="GOOD GAME! TRY AGAIN.";
+ save();
+ document.getElementById("gameMessage").textContent=result;
+ document.getElementById("gameResult").style.display="block";
+ document.getElementById("gameResult").innerHTML=`<h2>${result}</h2><p>Final Score: ${game.user} - ${game.cpu}</p><h3 style="color:var(--gold)">${reward?"+ "+reward+" COINS":"No coin reward this time"}</h3><button onclick="startGame()">PLAY AGAIN</button>`;
+}
+renderPacks();
+renderCollection();
+renderTeam();
+updateHeader();
 </script>
 </body>
 </html>
