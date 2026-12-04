@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CARDVERSE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d16;color:#f4f6fc;font-family:Arial,sans-serif}
+header{height:76px;background:#101725;border-bottom:1px solid #263247;display:flex;align-items:center;justify-content:space-between;padding:0 6%;position:sticky;top:0;z-index:5}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px}.logo span{color:#f5b942}
+.coins{background:#202b3c;padding:12px 18px;border-radius:12px;font-weight:bold;color:#ffd36a}
+nav{display:flex;gap:10px;padding:16px 6%;background:#0d1420;overflow-x:auto}
+nav button,.btn{border:0;border-radius:9px;padding:12px 19px;background:#202c40;color:white;font-weight:bold;cursor:pointer}
+nav button.active,.btn.primary{background:#e7a832;color:#10131a}
+button:hover{filter:brightness(1.13)}
+main{max-width:1200px;margin:auto;padding:25px 6% 70px}
+.hero{background:linear-gradient(120deg,#192943,#253c5c,#152033);border:1px solid #344b68;border-radius:20px;padding:35px;margin-bottom:28px}
+.hero small{color:#f7c45c;font-weight:bold;letter-spacing:3px}
+h1{font-size:clamp(32px,5vw,52px);margin:12px 0}
+.hero p{color:#c2ccdc;line-height:1.6}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:30px 0 17px}
+.section-title h2{margin:0}
+.muted{color:#8998ad}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.pack{background:#141e2d;border:1px solid #29384e;border-radius:16px;padding:17px;text-align:center}
+.pack-art{height:145px;border-radius:12px;display:grid;place-items:center;font-size:65px;margin-bottom:16px;background:linear-gradient(145deg,#253e60,#101a2b)}
+.pack h3{margin:8px}
+.pack p{color:#9eacc0;font-size:13px}
+.price{color:#ffd36a;font-weight:bold;margin:14px}
+.card{background:#141d2b;border:1px solid #344258;border-radius:16px;padding:10px;position:relative;overflow:hidden}
+.card-art{height:180px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(145deg,#263b57,#101827);position:relative}
+.card-art .number{font-size:56px;font-weight:900;color:#ffffff20}
+.card-art .emoji{font-size:44px}
+.card-info{text-align:center;padding:13px 4px 5px}
+.card-info h3{margin:5px 0}
+.card-info p{margin:5px;font-size:12px;color:#9eacc0}
+.rarity{font-size:10px;font-weight:900;letter-spacing:2px;text-transform:uppercase}
+.Common{color:#b7c3d2}.Rare{color:#55aaff}.Epic{color:#bd78ff}.Legendary{color:#ffc84d}.Mythic{color:#ff657d}
+.empty{grid-column:1/-1;text-align:center;padding:55px 20px;background:#121b29;border:1px dashed #344258;border-radius:15px;color:#94a2b6}
+.hidden{display:none!important}
+#opening{position:fixed;inset:0;background:#050810ed;z-index:10;display:none;align-items:center;justify-content:center;padding:20px}
+.open-box{text-align:center;max-width:420px;width:100%}
+.reveal-card{transform:scale(.5);opacity:0;transition:.5s}
+.reveal-card.show{transform:scale(1);opacity:1}
+footer{text-align:center;color:#67758b;padding:25px;border-top:1px solid #202c3d;font-size:12px}
+@media(max-width:600px){header{padding:0 4%}.logo{font-size:19px}main{padding:18px 4%}.hero{padding:23px}.coins{padding:10px;font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">CARD<span>VERSE</span></div>
+ <div class="coins">🪙 <span id="coins">1,000</span></div>
+</header>
+<nav>
+ <button class="active" data-page="home">Home</button>
+ <button data-page="packs">Pack Shop</button>
+ <button data-page="collection">My Collection</button>
+</nav>
+<main>
+<section id="home">
+ <div class="hero">
+  <small>THE ULTIMATE CARD COLLECTING GAME</small>
+  <h1>BUILD YOUR<br>LEGACY.</h1>
+  <p>Open packs. Discover stars. Collect the rarest football cards in CARDVERSE.</p>
+  <button class="btn primary" onclick="showPage('packs')">Explore Packs →</button>
+ </div>
+ <div class="section-title"><h2>Featured Packs</h2><span class="muted">Season 01</span></div>
+ <div class="grid" id="featured"></div>
+ <div class="section-title"><h2>Your Collection</h2><button class="btn" onclick="showPage('collection')">View all →</button></div>
+ <div class="grid" id="recent"></div>
+</section>
+
+<section id="packs" class="hidden">
+ <div class="section-title"><h2>Pack Shop</h2><span class="muted">Choose your pack</span></div>
+ <div class="grid" id="packGrid"></div>
+</section>
+
+<section id="collection" class="hidden">
+ <div class="section-title"><h2>My Collection</h2><span class="muted" id="count">0 cards</span></div>
+ <div class="grid" id="collectionGrid"></div>
+</section>
+</main>
+<footer>CARDVERSE © 2026 · Collect your legacy.</footer>
+
+<div id="opening">
+ <div class="open-box">
+  <div id="openingTitle">OPENING PACK...</div>
+  <div id="reveal" class="reveal-card"></div>
+  <p id="revealText" class="muted"></p>
+  <button class="btn primary" id="continue" onclick="closeOpening()" style="display:none">CONTINUE</button>
+ </div>
+</div>
+
+<script>
+const players=[
+ {name:"Patrick Mahomes",team:"Kansas City Chiefs",pos:"QB",number:15,rarity:"Legendary"},
+ {name:"Josh Allen",team:"Buffalo Bills",pos:"QB",number:17,rarity:"Epic"},
+ {name:"Lamar Jackson",team:"Baltimore Ravens",pos:"QB",number:8,rarity:"Epic"},
+ {name:"Caleb Williams",team:"Chicago Bears",pos:"QB",number:18,rarity:"Rare"},
+ {name:"Justin Jefferson",team:"Minnesota Vikings",pos:"WR",number:18,rarity:"Legendary"},
+ {name:"Ja'Marr Chase",team:"Cincinnati Bengals",pos:"WR",number:1,rarity:"Epic"},
+ {name:"Jalen Hurts",team:"Philadelphia Eagles",pos:"QB",number:1,rarity:"Rare"},
+ {name:"CeeDee Lamb",team:"Dallas Cowboys",pos:"WR",number:88,rarity:"Rare"},
+ {name:"Travis Kelce",team:"Kansas City Chiefs",pos:"TE",number:87,rarity:"Epic"},
+ {name:"Derrick Henry",team:"Baltimore Ravens",pos:"RB",number:22,rarity:"Rare"},
+ {name:"Rome Odunze",team:"Chicago Bears",pos:"WR",number:15,rarity:"Rare"},
+ {name:"Saquon Barkley",team:"Philadelphia Eagles",pos:"RB",number:26,rarity:"Legendary"},
+ {name:"Christian McCaffrey",team:"San Francisco 49ers",pos:"RB",number:23,rarity:"Epic"},
+ {name:"Amon-Ra St. Brown",team:"Detroit Lions",pos:"WR",number:14,rarity:"Rare"},
+ {name:"Jayden Daniels",team:"Washington Commanders",pos:"QB",number:5,rarity:"Mythic"},
+ {name:"Cooper Kupp",team:"Seattle Seahawks",pos:"WR",number:10,rarity:"Common"}
+];
+const packs=[
+ {name:"Rookie Pack",price:150,emoji:"🏈",desc:"A starter pack for new collectors.",odds:"Common to Epic"},
+ {name:"Pro Pack",price:350,emoji:"⭐",desc:"Better chances at rare cards.",odds:"Rare to Legendary"},
+ {name:"Elite Pack",price:750,emoji:"💎",desc:"For serious collectors.",odds:"Epic to Mythic"}
+];
+let coins=Number(localStorage.getItem("cv_coins"));
+let collection=JSON.parse(localStorage.getItem("cv_collection")||"[]");
+if(!Number.isFinite(coins))coins=1000;
+let opening=false;
+
+function save(){
+ localStorage.setItem("cv_coins",coins);
+ localStorage.setItem("cv_collection",JSON.stringify(collection));
+ document.getElementById("coins").textContent=coins.toLocaleString();
+}
+function showPage(page){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(page).classList.remove("hidden");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ if(page==="collection")renderCollection();
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+
+function cardHTML(p){
+ return `<div class="card"><div class="card-art">
+ <div class="emoji">🏈</div><div class="number">${p.number}</div>
+ </div><div class="card-info"><div class="rarity ${p.rarity}">${p.rarity}</div>
+ <h3>${p.name}</h3><p>${p.team}</p><p>${p.pos} · #${p.number}</p></div></div>`;
+}
+function renderPacks(){
+ const html=packs.map((p,i)=>`<div class="pack"><div class="pack-art">${p.emoji}</div>
+ <h3>${p.name}</h3><p>${p.desc}</p><p>${p.odds}</p>
+ <div class="price">🪙 ${p.price.toLocaleString()}</div>
+ <button class="btn primary" onclick="buyPack(${i})">OPEN PACK</button></div>`).join("");
+ document.getElementById("packGrid").innerHTML=html;
+ document.getElementById("featured").innerHTML=html;
+}
+function renderCollection(){
+ document.getElementById("count").textContent=collection.length+" cards";
+ document.getElementById("collectionGrid").innerHTML=collection.length
+ ?collection.slice().reverse().map(cardHTML).join("")
+ :'<div class="empty">🏈<h3>Your collection is waiting.</h3>Open your first pack to get started!</div>';
+}
+function buyPack(index){
+ if(opening)return;
+ const pack=packs[index];
+ if(coins<pack.price){alert("Not enough coins!");return;}
+ coins-=pack.price;
+ let pool=players.filter(p=>{
+  const order=["Common","Rare","Epic","Legendary","Mythic"];
+  const minimum=index===0?0:index===1?1:2;
+  return order.indexOf(p.rarity)>=minimum;
+ });
+ let chance=Math.random();
+ let selected;
+ if(index===0){
+  selected=chance<.07?pool.filter(p=>p.rarity==="Legendary"):chance<.3?pool.filter(p=>p.rarity==="Epic"):chance<.7?pool.filter(p=>p.rarity==="Rare"):pool.filter(p=>p.rarity==="Common");
+ }else if(index===1){
+  selected=chance<.12?pool.filter(p=>p.rarity==="Legendary"):chance<.5?pool.filter(p=>p.rarity==="Epic"):pool.filter(p=>p.rarity==="Rare");
+ }else{
+  selected=chance<.12?pool.filter(p=>p.rarity==="Mythic"):chance<.45?pool.filter(p=>p.rarity==="Legendary"):pool.filter(p=>p.rarity==="Epic");
+ }
+ if(!selected.length)selected=pool;
+ const player=selected[Math.floor(Math.random()*selected.length)];
+ collection.push(player);
+ save();renderCollection();
+ opening=true;
+ document.getElementById("opening").style.display="flex";
+ document.getElementById("openingTitle").textContent="YOUR PACK CONTAINS...";
+ document.getElementById("reveal").innerHTML=cardHTML(player);
+ document.getElementById("reveal").classList.remove("show");
+ document.getElementById("continue").style.display="none";
+ document.getElementById("revealText").textContent="";
+ setTimeout(()=>{
+  document.getElementById("reveal").classList.add("show");
+  document.getElementById("revealText").textContent="You discovered "+player.name+"!";
+  document.getElementById("continue").style.display="inline-block";
+ },650);
+}
+function closeOpening(){
+ document.getElementById("opening").style.display="none";
+ document.getElementById("reveal").classList.remove("show");
+ opening=false;
+}
+function renderRecent(){
+ document.getElementById("recent").innerHTML=collection.length
+ ?collection.slice(-3).reverse().map(cardHTML).join("")
+ :'<div class="empty">No cards yet. Your journey starts here!</div>';
+}
+renderPacks();save();renderCollection();renderRecent();
+</script>
+</body>
+</html>
