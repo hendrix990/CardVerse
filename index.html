@@ -59,6 +59,22 @@ main{max-width:1200px;margin:auto;padding:25px 6% 70px}
 .slot-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
 .slot select{width:100%;background:#0b1320;color:#fff;border:1px solid #3a4b63;border-radius:8px;padding:10px}
 .slot small{color:#91a0b4}
+
+.game-scoreboard{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;background:#141f30;border:1px solid #34445b;border-radius:16px;padding:18px;margin:18px 0;text-align:center}
+.game-scoreboard>div:first-child{text-align:left}.game-scoreboard>div:last-child{text-align:right}
+.game-scoreboard small{display:block;color:#9baabe;font-size:10px;letter-spacing:1.5px;font-weight:bold}.game-scoreboard strong{font-size:38px;display:block;margin-top:4px;color:#ffd36a}.score-mid{display:flex;align-items:center;gap:12px;color:#91a0b4}.score-mid b{color:#fff;font-size:12px}
+.field-wrap{display:grid;grid-template-columns:75px 1fr 75px;min-height:220px;border-radius:14px;overflow:hidden;border:3px solid #d5d9df;background:#176b42}
+.endzone{background:#163d69;display:grid;place-items:center;text-align:center;font-size:11px;font-weight:900;letter-spacing:1px;writing-mode:vertical-rl;transform:none;color:#fff;padding:8px}
+.football-field{position:relative;min-height:220px;background:repeating-linear-gradient(90deg,#197747 0,#197747 9.8%,#21834e 9.8%,#21834e 19.6%);overflow:hidden}
+.yard-lines{position:absolute;inset:0;display:flex;justify-content:space-around;align-items:center;pointer-events:none}.yard-lines i{height:100%;border-left:2px solid #ffffff8a;font-size:10px;font-style:normal;color:#ffffffc9;padding:8px 4px}
+.field-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:42px;font-weight:900;color:#ffffff35}
+.line-of-scrimmage{position:absolute;top:0;bottom:0;left:10%;width:3px;background:#f5d35b;box-shadow:0 0 8px #f5d35b}
+.ball-marker{position:absolute;left:10%;top:50%;transform:translate(-50%,-50%);font-size:25px;filter:drop-shadow(0 2px 3px #000);transition:left .5s ease;z-index:2}
+.game-info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.game-message{background:#101a29;border:1px solid #34445b;border-radius:12px;padding:16px;min-height:58px;line-height:1.5;color:#d8e2ef}
+.play-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.play-button{text-align:left;padding:15px;background:#18263a;border:1px solid #34445b;min-height:78px}.play-button strong,.play-button small{display:block}.play-button small{font-size:11px;color:#9baabe;margin-top:7px;font-weight:normal}.play-button:disabled{opacity:.4;cursor:not-allowed}
+.game-actions{display:flex;gap:10px;margin-top:18px}.game-note{font-size:11px;line-height:1.5;margin-top:16px}
+@media(max-width:600px){.field-wrap{grid-template-columns:42px 1fr 42px;min-height:170px}.football-field{min-height:170px}.endzone{font-size:8px}.game-info-grid{gap:7px}.game-info-grid .stat-box{padding:10px 5px;font-size:11px}.game-info-grid .stat-box strong{font-size:19px}.game-scoreboard{padding:12px}.game-scoreboard strong{font-size:30px}.score-mid{gap:6px}}
+
 footer{text-align:center;color:#66758a;padding:25px;border-top:1px solid #202c3d;font-size:12px}
 @media(max-width:600px){header{padding:0 4%}.logo{font-size:19px}main{padding:18px 4%}.hero{padding:24px}.coins{font-size:13px;padding:10px}.team-summary{grid-template-columns:1fr}}
 </style>
@@ -73,6 +89,7 @@ footer{text-align:center;color:#66758a;padding:25px;border-top:1px solid #202c3d
  <button data-page="packs">Pack Shop</button>
  <button data-page="collection">My Collection</button>
  <button data-page="team">My Team</button>
+ <button data-page="game">Play Game</button>
 </nav>
 <main>
 <section id="home">
@@ -110,6 +127,40 @@ footer{text-align:center;color:#66758a;padding:25px;border-top:1px solid #202c3d
  <div class="lineup" id="lineup"></div>
  <div class="section-title"><h2>Available Players</h2><span class="muted">From your collection</span></div>
  <div class="grid" id="teamAvailable"></div>
+</section>
+<section id="game" class="hidden">
+ <div class="section-title"><div><h2>Game Day</h2><span class="muted">Call the plays. Build your score. Earn coins by winning.</span></div><span class="ovr" id="gameStatus">READY</span></div>
+ <div class="game-scoreboard">
+  <div><small>CARDVERSE</small><strong id="userScore">0</strong></div>
+  <div class="score-mid"><span id="quarterLabel">Q1</span><b>VS</b><span id="clockLabel">15:00</span></div>
+  <div><small>CPU TEAM</small><strong id="cpuScore">0</strong></div>
+ </div>
+ <div class="field-wrap">
+  <div class="endzone">CARDVERSE</div>
+  <div class="football-field" id="footballField">
+   <div class="yard-lines"><i>10</i><i>20</i><i>30</i><i>40</i><i>50</i><i>40</i><i>30</i><i>20</i><i>10</i></div>
+   <div class="field-center">50</div>
+   <div class="line-of-scrimmage" id="lineOfScrimmage"></div>
+   <div class="ball-marker" id="ballMarker">🏈</div>
+  </div>
+  <div class="endzone">END ZONE</div>
+ </div>
+ <div class="game-info-grid">
+  <div class="stat-box">DOWN<strong id="downLabel">—</strong></div>
+  <div class="stat-box">TO GO<strong id="toGoLabel">—</strong></div>
+  <div class="stat-box">FIELD POSITION<strong id="positionLabel">—</strong></div>
+ </div>
+ <div class="game-message" id="gameMessage">Start a game to take the field.</div>
+ <div class="section-title"><h2>Choose Your Play</h2><span class="muted" id="playHint">Your offense ratings affect each play.</span></div>
+ <div class="play-grid">
+  <button class="play-button" onclick="runPlay('run')"><strong>🏃 RUN</strong><small>Steady yards, lower risk</small></button>
+  <button class="play-button" onclick="runPlay('short')"><strong>🎯 SHORT PASS</strong><small>Reliable quick throw</small></button>
+  <button class="play-button" onclick="runPlay('deep')"><strong>🚀 DEEP PASS</strong><small>Big gains, more risk</small></button>
+  <button class="play-button" onclick="runPlay('screen')"><strong>🧤 SCREEN PASS</strong><small>Quick pass with room to run</small></button>
+  <button class="play-button" onclick="runPlay('action')"><strong>🎭 PLAY ACTION</strong><small>Fake run, then throw</small></button>
+ </div>
+ <div class="game-actions"><button class="primary" id="startGameBtn" onclick="startGame()">START GAME</button><button id="newGameBtn" onclick="startGame()" class="hidden">PLAY AGAIN</button></div>
+ <p class="muted game-note">Game results are simulated from your lineup ratings. This is an early gameplay prototype; more animations and play visuals can come later.</p>
 </section>
 </main>
 <footer>CARDVERSE © 2026 · COLLECT YOUR LEGACY.</footer>
@@ -198,7 +249,16 @@ function showTeamSide(side){teamSide=side;document.getElementById("offTab").clas
 function fillSlot(slotId,uidValue){if(uidValue)lineup[slotId]=uidValue;else delete lineup[slotId];save();renderTeam();}
 function renderTeam(){const chosen=slots[teamSide],used=Object.values(lineup);document.getElementById("lineup").innerHTML=chosen.map(slot=>{const current=collection.find(p=>p.uid===lineup[slot.id]);const eligible=collection.filter(p=>slot.pos.includes(p.pos));return `<div class="slot"><div class="slot-top"><strong>${slot.label}</strong><span class="ovr">${current?current.ovr: "—"} OVR</span></div><select onchange="fillSlot('${slot.id}',this.value)"><option value="">Empty slot</option>${eligible.map(p=>`<option value="${p.uid}" ${current&&current.uid===p.uid?"selected":""}>${p.name} · ${p.ovr} OVR</option>`).join("")}</select><small>${current?current.team+" · "+current.pos:"Collect a "+slot.pos.join("/")+" player to fill this spot"}</small></div>`;}).join("");const offense=slots.offense.map(s=>collection.find(p=>p.uid===lineup[s.id])).filter(Boolean),defense=slots.defense.map(s=>collection.find(p=>p.uid===lineup[s.id])).filter(Boolean);const avg=a=>a.length?Math.round(a.reduce((n,p)=>n+p.ovr,0)/a.length):0;document.getElementById("offOvr").textContent=avg(offense);document.getElementById("defOvr").textContent=avg(defense);document.getElementById("teamOvr").textContent=offense.length+defense.length?Math.round((avg(offense)+avg(defense))/2):0;document.getElementById("teamAvailable").innerHTML=collection.length?collection.slice().reverse().map(cardHTML).join(""):'<div class="empty">Open packs to collect players for your team.</div>';}
 function autoFillTeam(){lineup={};for(const side of ["offense","defense"]){for(const slot of slots[side]){const best=collection.filter(p=>slot.pos.includes(p.pos)&&!Object.values(lineup).includes(p.uid)).sort((a,b)=>b.ovr-a.ovr)[0];if(best)lineup[slot.id]=best.uid;}}save();renderTeam();}
-renderPacks();save();renderCollection();renderRecent();
+
+let game=null;
+function lineupRating(side){const list=slots[side].map(slot=>collection.find(p=>p.uid===lineup[slot.id])).filter(Boolean);return list.length?Math.round(list.reduce((sum,p)=>sum+(Number(p.ovr)||75),0)/list.length):68;}
+function updateGameUI(){if(!game)return;document.getElementById("userScore").textContent=game.userScore;document.getElementById("cpuScore").textContent=game.cpuScore;document.getElementById("quarterLabel").textContent=game.quarter>4?"FINAL":"Q"+game.quarter;document.getElementById("clockLabel").textContent=game.quarter>4?"00:00":"15:00";document.getElementById("downLabel").textContent=game.over?"FINAL":(game.down===1?"1st":game.down===2?"2nd":game.down===3?"3rd":"4th");document.getElementById("toGoLabel").textContent=game.over?"—":game.toGo+" yd";document.getElementById("positionLabel").textContent=game.over?"—":game.position+" yd";const pct=Math.max(5,Math.min(95,game.position));document.getElementById("ballMarker").style.left=pct+"%";document.getElementById("lineOfScrimmage").style.left=pct+"%";document.getElementById("gameStatus").textContent=game.over?(game.userScore>game.cpuScore?"WIN":game.userScore<game.cpuScore?"LOSS":"TIE"):"IN PROGRESS";document.querySelectorAll(".play-button").forEach(b=>b.disabled=!game.active);document.getElementById("startGameBtn").classList.toggle("hidden",game.active||!game.over&&game.started);document.getElementById("newGameBtn").classList.toggle("hidden",!game.over);}
+function startGame(){game={userScore:0,cpuScore:0,quarter:1,down:1,toGo:10,position:20,active:true,over:false,started:true,plays:0};document.getElementById("gameMessage").textContent="Kickoff! Your offense takes the field at your own 20-yard line. Choose your first play.";document.getElementById("startGameBtn").classList.add("hidden");document.getElementById("newGameBtn").classList.add("hidden");updateGameUI();}
+function finishPossession(reason){const defense= Math.max(45,Math.min(99,lineupRating("defense")));const opponentChance=Math.max(.12,Math.min(.72,.48-(defense-70)*.012));const scored=Math.random()<opponentChance; if(scored)game.cpuScore+=7;document.getElementById("gameMessage").textContent=reason+(scored?" The opponent answers with a touchdown.":" Your defense gets a stop!");game.quarter++;if(game.quarter>4){finishGame();return;}game.down=1;game.toGo=10;game.position=20;game.plays=0;game.active=true;updateGameUI();}
+function finishGame(){game.over=true;game.active=false;game.quarter=5;let msg="Final score: CARDVERSE "+game.userScore+" — "+game.cpuScore+" CPU.";if(game.userScore>game.cpuScore){coins+=300;msg+=" YOU WIN! +300 coins have been added to your balance.";}else if(game.userScore===game.cpuScore){msg+=" It's a tie! No win bonus this time.";}else{msg+=" Tough loss. Adjust your lineup and try again.";}save();document.getElementById("gameMessage").textContent=msg;updateGameUI();document.getElementById("startGameBtn").classList.add("hidden");document.getElementById("newGameBtn").classList.remove("hidden");}
+function runPlay(type){if(!game||!game.active||game.over)return;const offense=Math.max(45,Math.min(99,lineupRating("offense")));const defense=Math.max(45,Math.min(99,lineupRating("defense")));const plays={run:{base:4,spread:7,risk:.10,label:"Run"},short:{base:6,spread:8,risk:.14,label:"Short pass"},deep:{base:13,spread:18,risk:.32,label:"Deep pass"},screen:{base:7,spread:10,risk:.12,label:"Screen pass"},action:{base:10,spread:14,risk:.25,label:"Play action"}};const play=plays[type];const ratingBonus=(offense-70)*.13-(defense-70)*.09;let yards=Math.round(play.base+Math.random()*play.spread+ratingBonus);const failed=Math.random()<Math.max(.03,play.risk+(defense-offense)*.003);if(failed)yards=type==="deep"?-2:0;game.plays++;game.position+=yards;game.toGo-=yards;let result=play.label+": "+(yards>0?"gained "+yards+" yards":yards<0?"lost "+Math.abs(yards)+" yards":"no gain")+".";if(game.position>=100){game.userScore+=7;document.getElementById("gameMessage").textContent=result+" TOUCHDOWN CARDVERSE!";finishPossession("Touchdown! ");return;}if(game.position<=0){game.position=1;result+=" Safety territory!";}if(game.toGo<=0){game.down=1;game.toGo=10;result+=" FIRST DOWN!";}else{game.down++;if(game.down>4){document.getElementById("gameMessage").textContent=result+" Turnover on downs.";finishPossession("Turnover on downs.");return;}}if(game.plays>=4){document.getElementById("gameMessage").textContent=result+" End of the drive.";finishPossession("Drive ended.");return;}document.getElementById("gameMessage").textContent=result+" "+(game.down===1?"1st down":game.down+ (game.down===2?"nd":game.down===3?"rd":"th")+" down")+", "+game.toGo+" to go.";updateGameUI();}
+
+document.querySelectorAll(".play-button").forEach(b=>b.disabled=true);document.getElementById("newGameBtn").classList.add("hidden");renderPacks();save();renderCollection();renderRecent();
 </script>
 </body>
 </html>
